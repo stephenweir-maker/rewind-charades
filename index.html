@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rewind Charades</title>
+<meta name="claude:search" content="A party guessing game for phones, in the style of forehead charades apps such as Heads Up. Enter players or teams, choose how many rounds, pick a movie or music deck from the 70s, 80s, 90s or early 2000s, hold the phone to your forehead, and guess the card from your friends' clues before time runs out while the game keeps score. Each deck has its own glossy cover art, such as a film projector or a boombox, on a deep red background.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b0d1c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
+<style>
+@font-face{font-family:Audiowide;src:url(fonts/audiowide.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Bangers;src:url(fonts/bangers.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Righteous;src:url(fonts/righteous.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Shrikhand;src:url(fonts/shrikhand.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Rubik;src:url(fonts/rubik-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Rubik;src:url(fonts/rubik-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Rubik;src:url(fonts/rubik-900.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{color-scheme:dark;--bg:#3b0d1c;--deep:#270712;--ink:#fff5e4;--soft:#e3bcb8;--hot:#ffc93c;--yes:#128a45;--no:#d9570a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+body{background:radial-gradient(120% 60vh at 50% 0,#7a1b36,#3b0d1c 75%) no-repeat,var(--bg)}
+#home{padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-width:980px;margin:auto}
+#home header{position:relative;text-align:center;margin-bottom:22px}
+#home header claude-share{position:absolute;right:0;top:0}
+#home h1{font:400 clamp(44px,13vw,72px)/.95 Shrikhand,Georgia,serif;text-shadow:0 3px 0 #0005}
+.tag{color:var(--soft);font-size:17px;margin-top:12px}
+.fan{position:relative;height:210px;margin:6px 0 20px}
+.fan img{position:absolute;left:50%;top:22px;width:128px;height:171px;object-fit:cover;border-radius:13px;border:5px solid #fffaf0;box-shadow:0 12px 26px #0008;transform-origin:50% 130%;transform:translateX(-50%) rotate(calc(var(--i)*13deg))}
+h2{font-size:26px;font-weight:900;line-height:1.1}
+.sec{margin-bottom:36px}
+.sec>p{color:var(--soft);margin:4px 0 14px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.deck{position:relative;display:block;aspect-ratio:.86;border-radius:20px;overflow:hidden;background:#0003;box-shadow:0 10px 22px #0006;text-align:left;transition:transform .14s}
+.deck:active{transform:scale(.97)}
+.deck img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.deck::after{content:"";position:absolute;inset:0;border-radius:20px;box-shadow:inset 0 0 0 1.5px #ffffff40;background:linear-gradient(#0000 45%,#1a0309e6)}
+.deck b{position:absolute;z-index:1;left:16px;bottom:12px;font:400 38px/1 var(--f);color:#fff;text-shadow:0 2px 8px #0007}
+.deck small{position:absolute;z-index:1;left:17px;bottom:54px;font-size:14px;font-weight:700;color:#fffd}
+.deck.mix{grid-column:1/-1;aspect-ratio:2.13}.deck.mix b{font-size:36px}
+@media(min-width:680px){.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.deck.mix{aspect-ratio:3.4}.fan{height:250px}.fan img{width:158px;height:210px}}
+</style>
+<main id="home">
+<header><claude-share></claude-share><div class="fan" aria-hidden="true"><img src="img/music70.jpg" alt="" style="--i:-1.5"><img src="img/movies80.jpg" alt="" style="--i:-.5"><img src="img/music90.jpg" alt="" style="--i:.5"><img src="img/movies90.jpg" alt="" style="--i:1.5"></div><h1>Rewind Charades</h1><p class="tag">The movies and music you grew up with</p></header>
+<style>
+#setup{background:#1d040cb3;border-radius:22px;padding:20px;margin-bottom:34px;box-shadow:inset 0 0 0 1.5px #ffffff1f}
+#names{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+#names div{display:flex;gap:6px}
+#names input{flex:1;width:100%;min-height:48px;border:2px solid #ffffff38;border-radius:11px;background:#ffffff14;color:var(--ink);font:700 17px Rubik,sans-serif;padding:0 14px}
+#names input:focus{outline:0;border-color:#ffc93c}#names input::placeholder{color:var(--soft);opacity:.8}
+.sq{width:48px;height:48px;border-radius:11px;background:#ffffff24;font-size:24px;font-weight:700;flex:none}.sq:disabled{opacity:.3}
+#addp{min-height:48px;padding:0 18px;border-radius:11px;background:#ffffff24;font-weight:700}
+.rounds{display:flex;align-items:center;gap:12px;margin-top:16px;font-weight:700;font-size:18px}.rounds>span{flex:1}
+#rn{min-width:36px;text-align:center;font-weight:900;font-size:28px}
+#setup>p{color:var(--soft)}
+.board{width:100%;display:grid;gap:4px}
+.board div{display:flex;gap:10px;align-items:baseline;padding:7px 12px;border-radius:9px;background:#ffffff14;font-weight:700;text-align:left}
+.board div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board div b{font-weight:900;font-size:20px}
+.board .now{background:#ffc93c;color:#2b1503}
+</style>
+<section id="setup">
+ <div id="new"><h2>Who's playing?</h2><div id="names"></div><button id="addp">Add player or team</button>
+  <div class="rounds"><span>Rounds each</span><button class="sq" id="rless" aria-label="Fewer rounds">&minus;</button><output id="rn"></output><button class="sq" id="rmore" aria-label="More rounds">+</button></div>
+  <p style="margin-top:10px">Then pick a deck to start.</p></div>
+ <div id="on" hidden><h2 id="onh"></h2><p id="onp" style="margin:4px 0 12px;color:var(--soft)"></p><div class="board" id="hb"></div>
+  <div class="row" style="margin-top:14px;justify-content:flex-start"><button class="big" id="seefinal">See final scores</button><button class="alt" id="endg">End game</button></div></div>
+</section>
+<section class="sec"><h2>Movies</h2><p>Act it out or describe it, without saying the title.</p><div class="shelf" id="movies"></div></section>
+<section class="sec"><h2>Music</h2><p>Songs and artists. Hum it, dance it or describe it.</p><div class="shelf" id="music"></div></section>
+</main>
+
+<style>
+/* The stage is always landscape: turned on its side when the phone reports portrait */
+#stage{position:fixed;z-index:5;overflow:hidden;background:linear-gradient(#1a0309b8,#1a0309b8),var(--img) center/cover,var(--deep);left:0;top:0;width:100vw;height:100vh;width:100dvw;height:100dvh;user-select:none;-webkit-user-select:none}
+@media(orientation:portrait){#stage{width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}#stage.flip{transform:translateY(100vh) translateY(calc(100dvh - 100vh)) rotate(-90deg)}}
+.pane{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 60px;text-align:center}
+.x{position:absolute;z-index:4;left:20px;top:16px;width:48px;height:48px;border-radius:50%;background:#0006;color:#fff;display:grid;place-items:center}
+.x svg{width:20px}
+.big{background:var(--hot);color:#2b1503;font-weight:900;font-size:20px;min-height:54px;padding:6px 34px;border-radius:99px;box-shadow:0 4px 0 #b57a08,0 10px 24px #0006;line-height:1.1}
+.big:active{transform:translateY(4px);box-shadow:none}
+.alt{min-height:48px;padding:0 22px;border-radius:99px;background:#ffffff2b;font-weight:700}
+#ready h2{font-size:42px;line-height:1.05;max-width:100%;overflow-wrap:anywhere}#ready{gap:11px!important}
+#ready{flex-direction:row!important;gap:34px!important;padding:16px 84px!important;text-align:left!important}#ready>img{height:min(74%,300px);aspect-ratio:.75;object-fit:cover;border-radius:18px;border:6px solid #fffaf0;box-shadow:0 14px 34px #000a;transform:rotate(-4deg);flex:none}#ready>div{display:flex;flex-direction:column;gap:11px;align-items:flex-start}#ready .row{justify-content:flex-start}
+#ready p{max-width:560px;font-size:17px}
+.seg{display:flex;background:#0004;border-radius:12px;padding:4px}
+.seg button{min-height:44px;padding:0 18px;border-radius:9px;font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:#111}
+.row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+#count{font-weight:900;font-size:130px;line-height:1}
+#play #card{inset:14px 18px 62px;padding:16px 44px;gap:12px;pointer-events:none;background:#fffaf0;color:#1f1013;border-radius:26px;box-shadow:0 14px 34px #0009;overflow:hidden}
+#card::before{content:"";position:absolute;inset:9px;border-radius:19px;border:3px solid var(--a)}
+#word{position:relative;font-weight:900;line-height:1.04;text-wrap:balance;max-width:100%;letter-spacing:-.01em}
+#sub{position:relative;font-size:20px;font-weight:700;background:var(--a);color:var(--t);border-radius:99px;padding:5px 20px}
+#card.in{animation:deal .22s ease-out}@keyframes deal{from{transform:translateY(26px) scale(.96);opacity:0}}
+#foot{position:absolute;z-index:4;left:50%;bottom:8px;transform:translateX(-50%);height:46px;display:flex;align-items:center;gap:20px;font-weight:700;font-size:17px;white-space:nowrap}
+#time{font-weight:900;font-size:36px;line-height:1;min-width:76px;text-align:center;font-variant-numeric:tabular-nums}#time.low{color:var(--hot)}
+#stop{min-height:44px;padding:0 14px;color:#fffc;font-weight:700}
+.zone{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:flex-end;padding:0 18px 9px;font-weight:900;font-size:17px}
+.zone span{padding:9px 24px;background:var(--z);color:#fff;border-radius:99px}
+#pass{left:0;--z:#b84405}#yes{right:0;--z:#0d7a3b;justify-content:flex-end}
+#flash{z-index:5;color:#fff;font-weight:900;font-size:84px;line-height:1;pointer-events:none}
+#flash svg{width:110px}
+#done{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,6fr);gap:20px;height:100%;padding:16px 24px}
+#done .board,#final .board{align-content:start;overflow-y:auto;max-height:100%}#done .board{align-self:center}
+#final{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;height:100%;padding:18px 32px;align-items:center;text-align:center}#final h2{font:400 44px/1.1 Shrikhand,serif;overflow-wrap:anywhere;margin-bottom:22px}
+#done>div:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center}
+#total{font-weight:900;font-size:76px;line-height:.95}
+#list{overflow-y:auto;overscroll-behavior:contain;align-self:stretch;touch-action:pan-x pan-y}
+#list button{display:flex;gap:12px;align-items:center;width:100%;min-height:46px;text-align:left;padding:5px 10px;border-bottom:1px solid #ffffff26;font-weight:700}
+#list svg{width:22px;flex:none}
+#list .n{opacity:.62}
+</style>
+<div id="stage" hidden>
+ <button class="x" id="quit" aria-label="Back to decks"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+ <div id="ready" class="pane"><img id="cover" alt=""><div><p id="rinfo" style="font-weight:700"></p><h2 id="rname"></h2><p id="how"></p>
+  <div class="row"><div class="seg" id="secs"></div><button class="alt" id="tiltbtn" hidden>Turn on tilt</button></div>
+  <button class="big" id="go">Start</button></div></div>
+ <div id="cd" class="pane" hidden><p style="font-size:24px;font-weight:700">Phone on your forehead, screen facing your friends</p><div id="count">3</div></div>
+ <div id="play" hidden>
+  <button class="zone" id="pass" aria-label="Pass"><span>Pass</span></button><button class="zone" id="yes" aria-label="Got it"><span>Got it</span></button>
+  <div class="pane" id="card"><div id="word"></div><div id="sub"></div></div>
+  <div id="foot"><span id="score"></span><span id="time" role="timer"></span><button id="stop">Stop</button></div>
+  <div id="flash" class="pane" hidden></div></div>
+ <div id="done" hidden><div><div id="total"></div><p id="msg"></p><button class="big" id="again"></button><button class="alt" id="decks">Change deck</button></div><div class="board" id="db"></div><div id="list"></div></div>
+ <div id="final" hidden><div><h2 id="win"></h2><div class="row"><button class="big" id="rematch">Play again</button><button class="alt" id="fhome">Home</button></div></div><div class="board" id="fb"></div></div>
+</div>
+
+<script>
+/* ---------- CARDS: one per line. Movies are Title|Year. Songs are Song|Artist, artists start with @ ---------- */
+const CARDS={
+movies:{
+70:`Jaws|1975
+Star Wars|1977
+Grease|1978
+Rocky|1976
+The Godfather|1972
+Alien|1979
+Saturday Night Fever|1977
+The Exorcist|1973
+Halloween|1978
+Superman|1978
+Mad Max|1979
+Monty Python and the Holy Grail|1975
+Life of Brian|1979
+Willy Wonka and the Chocolate Factory|1971
+The Rocky Horror Picture Show|1975
+Taxi Driver|1976
+Carrie|1976
+King Kong|1976
+The Towering Inferno|1974
+The Poseidon Adventure|1972
+Close Encounters of the Third Kind|1977
+Apocalypse Now|1979
+A Clockwork Orange|1971
+Dirty Harry|1971
+Enter the Dragon|1973
+The Sting|1973
+Blazing Saddles|1974
+Young Frankenstein|1974
+Animal House|1978
+Smokey and the Bandit|1977
+The Muppet Movie|1979
+One Flew Over the Cuckoo's Nest|1975
+The Texas Chain Saw Massacre|1974
+Picnic at Hanging Rock|1975
+Fiddler on the Roof|1971
+Diamonds Are Forever|1971
+Live and Let Die|1973
+The Man with the Golden Gun|1974
+The Spy Who Loved Me|1977
+Moonraker|1979
+Bugsy Malone|1976
+Pete's Dragon|1977
+Robin Hood|1973
+The Aristocats|1970
+Bedknobs and Broomsticks|1971
+Freaky Friday|1976
+Westworld|1973
+Escape from the Planet of the Apes|1971
+The Omen|1976
+The Amityville Horror|1979
+Star Trek: The Motion Picture|1979
+Rocky II|1979
+The Warriors|1979
+Kramer vs. Kramer|1979
+Annie Hall|1977
+The Deer Hunter|1978
+Every Which Way but Loose|1978
+Papillon|1973
+American Graffiti|1973
+Death Wish|1974
+Shaft|1971
+Watership Down|1978`,
+80:`Back to the Future|1985
+E.T. the Extra-Terrestrial|1982
+Ghostbusters|1984
+The Terminator|1984
+Die Hard|1988
+Top Gun|1986
+Dirty Dancing|1987
+The Breakfast Club|1985
+Ferris Bueller's Day Off|1986
+Raiders of the Lost Ark|1981
+Indiana Jones and the Last Crusade|1989
+The Empire Strikes Back|1980
+Return of the Jedi|1983
+The Karate Kid|1984
+Crocodile Dundee|1986
+Gremlins|1984
+The Goonies|1985
+Beetlejuice|1988
+Batman|1989
+RoboCop|1987
+Predator|1987
+Aliens|1986
+The Shining|1980
+A Nightmare on Elm Street|1984
+Friday the 13th|1980
+Child's Play|1988
+Big|1988
+Footloose|1984
+Flashdance|1983
+Fame|1980
+Labyrinth|1986
+The NeverEnding Story|1984
+The Princess Bride|1987
+Willow|1988
+Blade Runner|1982
+Tron|1982
+The Fly|1986
+The Thing|1982
+Lethal Weapon|1987
+Beverly Hills Cop|1984
+Scarface|1983
+Rambo: First Blood Part II|1985
+Rocky IV|1985
+Bloodsport|1988
+Police Academy|1984
+The Naked Gun|1988
+Flying High (Airplane!)|1980
+Spaceballs|1987
+Honey, I Shrunk the Kids|1989
+Who Framed Roger Rabbit|1988
+The Little Mermaid|1989
+Three Men and a Baby|1987
+Coming to America|1988
+Twins|1988
+Rain Man|1988
+Bill and Ted's Excellent Adventure|1989
+Short Circuit|1986
+Teen Wolf|1985
+Weekend at Bernie's|1989
+When Harry Met Sally|1989
+Mad Max Beyond Thunderdome|1985
+The Man from Snowy River|1982
+Young Einstein|1988
+The Blues Brothers|1980
+Full Metal Jacket|1987`,
+90:`Titanic|1997
+Jurassic Park|1993
+The Matrix|1999
+Forrest Gump|1994
+The Lion King|1994
+Home Alone|1990
+Toy Story|1995
+Pulp Fiction|1994
+Terminator 2: Judgment Day|1991
+The Silence of the Lambs|1991
+Mrs. Doubtfire|1993
+Ace Ventura: Pet Detective|1994
+Dumb and Dumber|1994
+The Mask|1994
+Men in Black|1997
+Independence Day|1996
+Speed|1994
+Braveheart|1995
+The Castle|1997
+Muriel's Wedding|1994
+The Adventures of Priscilla, Queen of the Desert|1994
+Babe|1995
+Pretty Woman|1990
+Ghost|1990
+Edward Scissorhands|1990
+Wayne's World|1992
+Austin Powers: International Man of Mystery|1997
+Clueless|1995
+Scream|1996
+The Blair Witch Project|1999
+The Sixth Sense|1999
+Fight Club|1999
+American Pie|1999
+American Beauty|1999
+The Big Lebowski|1998
+The Fifth Element|1997
+Armageddon|1998
+Twister|1996
+Con Air|1997
+Face/Off|1997
+Mission: Impossible|1996
+GoldenEye|1995
+Space Jam|1996
+Jumanji|1995
+Hook|1991
+Aladdin|1992
+Beauty and the Beast|1991
+Mulan|1998
+Free Willy|1993
+Sister Act|1992
+The Addams Family|1991
+Hocus Pocus|1993
+Cool Runnings|1993
+Happy Gilmore|1996
+The Waterboy|1998
+Romeo + Juliet|1996
+There's Something About Mary|1998
+Notting Hill|1999
+The Truman Show|1998
+Saving Private Ryan|1998
+The Shawshank Redemption|1994
+Teenage Mutant Ninja Turtles|1990
+The Mummy|1999
+Point Break|1991
+Kindergarten Cop|1990
+Basic Instinct|1992`,
+'00':`Shrek|2001
+Gladiator|2000
+Finding Nemo|2003
+Harry Potter and the Philosopher's Stone|2001
+The Lord of the Rings: The Fellowship of the Ring|2001
+The Lord of the Rings: The Return of the King|2003
+Pirates of the Caribbean: The Curse of the Black Pearl|2003
+Spider-Man|2002
+X-Men|2000
+The Fast and the Furious|2001
+Monsters, Inc.|2001
+The Incredibles|2004
+Ice Age|2002
+Madagascar|2005
+Mean Girls|2004
+Napoleon Dynamite|2004
+Anchorman|2004
+Zoolander|2001
+Dodgeball|2004
+School of Rock|2003
+Elf|2003
+Love Actually|2003
+Bridget Jones's Diary|2001
+Legally Blonde|2001
+Miss Congeniality|2000
+The Notebook|2004
+Moulin Rouge!|2001
+8 Mile|2002
+Kill Bill|2003
+Saw|2004
+The Ring|2002
+Final Destination|2000
+Scary Movie|2000
+Shaun of the Dead|2004
+28 Days Later|2002
+Cast Away|2000
+Meet the Parents|2000
+Meet the Fockers|2004
+Bruce Almighty|2003
+How the Grinch Stole Christmas|2000
+Lilo & Stitch|2002
+The Polar Express|2004
+Charlie and the Chocolate Factory|2005
+Batman Begins|2005
+Ocean's Eleven|2001
+The Bourne Identity|2002
+Catch Me If You Can|2002
+Minority Report|2002
+I, Robot|2004
+The Day After Tomorrow|2004
+Donnie Darko|2001
+Memento|2000
+Troy|2004
+The Last Samurai|2003
+The 40-Year-Old Virgin|2005
+Wedding Crashers|2005
+Dude, Where's My Car?|2000
+Jackass: The Movie|2002
+Crackerjack|2002
+Chopper|2000
+Wolf Creek|2005
+Billy Elliot|2000
+Bend It Like Beckham|2002
+50 First Dates|2004
+White Chicks|2004
+Coyote Ugly|2000`},
+music:{
+70:`Bohemian Rhapsody|Queen
+Stayin' Alive|Bee Gees
+Dancing Queen|ABBA
+Hotel California|Eagles
+Stairway to Heaven|Led Zeppelin
+Y.M.C.A.|Village People
+I Will Survive|Gloria Gaynor
+Highway to Hell|AC/DC
+It's a Long Way to the Top|AC/DC
+Eagle Rock|Daddy Cool
+Superstition|Stevie Wonder
+Imagine|John Lennon
+Let It Be|The Beatles
+Smoke on the Water|Deep Purple
+Sweet Home Alabama|Lynyrd Skynyrd
+Rocket Man|Elton John
+Crocodile Rock|Elton John
+Piano Man|Billy Joel
+American Pie|Don McLean
+Don't Stop 'Til You Get Enough|Michael Jackson
+ABC|The Jackson 5
+September|Earth, Wind & Fire
+Le Freak|Chic
+Kung Fu Fighting|Carl Douglas
+We Are the Champions|Queen
+We Will Rock You|Queen
+Go Your Own Way|Fleetwood Mac
+Dreams|Fleetwood Mac
+Born to Run|Bruce Springsteen
+Heart of Glass|Blondie
+My Sharona|The Knack
+Life on Mars?|David Bowie
+Walk This Way|Aerosmith
+Rasputin|Boney M.
+Take Me Home, Country Roads|John Denver
+Jolene|Dolly Parton
+Bat Out of Hell|Meat Loaf
+Paranoid|Black Sabbath
+Message in a Bottle|The Police
+Video Killed the Radio Star|The Buggles
+Khe Sanh|Cold Chisel
+You're the One That I Want|John Travolta & Olivia Newton-John
+Lean on Me|Bill Withers
+No Woman, No Cry|Bob Marley
+Hooked on a Feeling|Blue Swede
+Play That Funky Music|Wild Cherry
+Mamma Mia|ABBA
+Waterloo|ABBA
+@ABBA
+@Queen
+@David Bowie
+@Elton John
+@Bee Gees
+@KISS
+@Led Zeppelin
+@Pink Floyd
+@Fleetwood Mac
+@Bob Marley
+@Stevie Wonder
+@Village People
+@Suzi Quatro
+@Sherbet
+@Skyhooks
+@The Jackson 5`,
+80:`Billie Jean|Michael Jackson
+Thriller|Michael Jackson
+Beat It|Michael Jackson
+Like a Virgin|Madonna
+Like a Prayer|Madonna
+Livin' on a Prayer|Bon Jovi
+Sweet Child o' Mine|Guns N' Roses
+Take On Me|a-ha
+Never Gonna Give You Up|Rick Astley
+Down Under|Men at Work
+You're the Voice|John Farnham
+Beds Are Burning|Midnight Oil
+Need You Tonight|INXS
+Never Tear Us Apart|INXS
+Don't Dream It's Over|Crowded House
+I Should Be So Lucky|Kylie Minogue
+The Loco-Motion|Kylie Minogue
+You Shook Me All Night Long|AC/DC
+Back in Black|AC/DC
+Eye of the Tiger|Survivor
+The Final Countdown|Europe
+Wake Me Up Before You Go-Go|Wham!
+Careless Whisper|George Michael
+Faith|George Michael
+Girls Just Want to Have Fun|Cyndi Lauper
+Time After Time|Cyndi Lauper
+Sweet Dreams (Are Made of This)|Eurythmics
+Walk Like an Egyptian|The Bangles
+Eternal Flame|The Bangles
+Purple Rain|Prince
+When Doves Cry|Prince
+Every Breath You Take|The Police
+With or Without You|U2
+Africa|Toto
+Don't Stop Believin'|Journey
+I Wanna Dance with Somebody|Whitney Houston
+Total Eclipse of the Heart|Bonnie Tyler
+Hungry Like the Wolf|Duran Duran
+Karma Chameleon|Culture Club
+Physical|Olivia Newton-John
+Ghostbusters|Ray Parker Jr.
+Footloose|Kenny Loggins
+Danger Zone|Kenny Loggins
+Another One Bites the Dust|Queen
+Under Pressure|Queen & David Bowie
+Come On Eileen|Dexys Midnight Runners
+Tainted Love|Soft Cell
+Blue Monday|New Order
+Jump|Van Halen
+Pour Some Sugar on Me|Def Leppard
+We Didn't Start the Fire|Billy Joel
+Dancing in the Dark|Bruce Springsteen
+In the Air Tonight|Phil Collins
+Push It|Salt-N-Pepa
+Fight the Power|Public Enemy
+The Safety Dance|Men Without Hats
+@Michael Jackson
+@Madonna
+@Prince
+@INXS
+@Cyndi Lauper
+@Bon Jovi
+@Boy George
+@Run-DMC
+@New Kids on the Block
+@Tina Turner
+@Jimmy Barnes
+@Whitney Houston`,
+90:`Smells Like Teen Spirit|Nirvana
+Wannabe|Spice Girls
+...Baby One More Time|Britney Spears
+Macarena|Los del Río
+Barbie Girl|Aqua
+Ice Ice Baby|Vanilla Ice
+U Can't Touch This|MC Hammer
+Wonderwall|Oasis
+My Heart Will Go On|Celine Dion
+I Will Always Love You|Whitney Houston
+Nothing Compares 2 U|Sinéad O'Connor
+Achy Breaky Heart|Billy Ray Cyrus
+Truly Madly Deeply|Savage Garden
+I Want You|Savage Garden
+Torn|Natalie Imbruglia
+Tomorrow|Silverchair
+Thunderstruck|AC/DC
+The Horses|Daryl Braithwaite
+I Want It That Way|Backstreet Boys
+Everybody (Backstreet's Back)|Backstreet Boys
+MMMBop|Hanson
+Vogue|Madonna
+Black or White|Michael Jackson
+Losing My Religion|R.E.M.
+Enter Sandman|Metallica
+Nothing Else Matters|Metallica
+Under the Bridge|Red Hot Chili Peppers
+Creep|Radiohead
+Zombie|The Cranberries
+Killing in the Name|Rage Against the Machine
+Song 2|Blur
+Basket Case|Green Day
+Ironic|Alanis Morissette
+Livin' la Vida Loca|Ricky Martin
+Mambo No. 5|Lou Bega
+Blue (Da Ba Dee)|Eiffel 65
+What Is Love|Haddaway
+Rhythm Is a Dancer|Snap!
+Baby Got Back|Sir Mix-a-Lot
+Gangsta's Paradise|Coolio
+Jump Around|House of Pain
+Gettin' Jiggy wit It|Will Smith
+Men in Black|Will Smith
+No Scrubs|TLC
+Waterfalls|TLC
+Kiss from a Rose|Seal
+Believe|Cher
+Tubthumping|Chumbawamba
+Firestarter|The Prodigy
+Around the World|Daft Punk
+Bitter Sweet Symphony|The Verve
+What's Up?|4 Non Blondes
+Cotton Eye Joe|Rednex
+Two Princes|Spin Doctors
+All Star|Smash Mouth
+@Spice Girls
+@Nirvana
+@Britney Spears
+@Oasis
+@Backstreet Boys
+@Mariah Carey
+@Shania Twain
+@Tupac
+@The Notorious B.I.G.
+@Silverchair
+@Savage Garden
+@Peter Andre
+@Human Nature
+@The Offspring`,
+'00':`Hey Ya!|OutKast
+Lose Yourself|Eminem
+The Real Slim Shady|Eminem
+Stan|Eminem
+In da Club|50 Cent
+Crazy in Love|Beyoncé
+Survivor|Destiny's Child
+Toxic|Britney Spears
+Oops!... I Did It Again|Britney Spears
+Bye Bye Bye|*NSYNC
+Cry Me a River|Justin Timberlake
+Can't Get You Out of My Head|Kylie Minogue
+Who Let the Dogs Out|Baha Men
+In the End|Linkin Park
+Numb|Linkin Park
+Bring Me to Life|Evanescence
+Mr. Brightside|The Killers
+Seven Nation Army|The White Stripes
+Are You Gonna Be My Girl|Jet
+My Happiness|Powderfinger
+The Nosebleed Section|Hilltop Hoods
+Yellow|Coldplay
+Clocks|Coldplay
+Complicated|Avril Lavigne
+Sk8er Boi|Avril Lavigne
+Teenage Dirtbag|Wheatus
+American Idiot|Green Day
+Boulevard of Broken Dreams|Green Day
+Chop Suey!|System of a Down
+Last Resort|Papa Roach
+Rollin'|Limp Bizkit
+How You Remind Me|Nickelback
+The Middle|Jimmy Eat World
+All the Small Things|Blink-182
+A Thousand Miles|Vanessa Carlton
+Dirrty|Christina Aguilera
+Beautiful|Christina Aguilera
+Lady Marmalade|Christina Aguilera, Lil' Kim, Mýa & Pink
+Get the Party Started|Pink
+Hot in Herre|Nelly
+Dilemma|Nelly & Kelly Rowland
+Yeah!|Usher
+Drop It Like It's Hot|Snoop Dogg
+Milkshake|Kelis
+Get Ur Freak On|Missy Elliott
+Where Is the Love?|Black Eyed Peas
+Whenever, Wherever|Shakira
+Fallin'|Alicia Keys
+Since U Been Gone|Kelly Clarkson
+Feel Good Inc.|Gorillaz
+Clint Eastwood|Gorillaz
+One More Time|Daft Punk
+Take Me Out|Franz Ferdinand
+Murder on the Dancefloor|Sophie Ellis-Bextor
+The Ketchup Song|Las Ketchup
+Dragostea Din Tei|O-Zone
+Kryptonite|3 Doors Down
+It Wasn't Me|Shaggy
+@Eminem
+@Destiny's Child
+@Linkin Park
+@Avril Lavigne
+@Delta Goodrem
+@Guy Sebastian
+@Shannon Noll
+@Powderfinger
+@Pink
+@50 Cent
+@Usher
+@Robbie Williams`}};
+
+/* a = label, t = text on it, b c = ribbons, s = cassette shell, f = lettering */
+const LOOK={
+70:{n:"70s",a:"#f2b233",t:"#4a1d0a",b:"#e2571e",c:"#7a2e12",s:"#8a4a22",f:"Shrikhand,serif"},
+80:{n:"80s",a:"#ff3d8b",t:"#ffffff",b:"#19d3e0",c:"#ffe14a",s:"#2b2d42",f:"Righteous,sans-serif"},
+90:{n:"90s",a:"#18b7a6",t:"#1c1147",b:"#ffd400",c:"#f0428f",s:"#5a35a8",f:"Bangers,cursive"},
+'00':{n:"2000s",a:"#cfe3f2",t:"#0a3f8f",b:"#8fd400",c:"#2f8cff",s:"#8d9aa8",f:"Audiowide,sans-serif"},
+mix:{n:"All decades",a:"#fff6e2",t:"#0e3b40",b:"#ff6b4a",c:"#f2b233",s:"#ff6b4a",f:"Shrikhand,serif"}};
+const DEC=['70','80','90','00'];
+{
+const $=i=>document.getElementById(i);
+const parse=(k,d)=>CARDS[k][d].split("\n").map(l=>{
+  const [w,s]=l.trim().split("|"), a=w[0]==="@", y=LOOK[d].n;
+  return {id:k+d+w, w:a?w.slice(1):w, s:k==="movies"?s:a?"Artist, "+y:"Song by "+s};
+});
+const pool=(k,d)=>d==="mix"?DEC.flatMap(x=>parse(k,x)):parse(k,d);
+const store={get(k,f){try{return JSON.parse(localStorage.getItem("rewind-"+k))??f}catch{return f}},set(k,v){try{localStorage.setItem("rewind-"+k,JSON.stringify(v))}catch{}}};
+let seen=new Set(store.get("seen",[])), secs=store.get("secs",60);
+let kind,dec,cur=null,log=[],left=0,state="home",last=0,lock=0,raf=0,beeped=0,timers=[];
+
+/* ---------- shelves ---------- */
+for(const k of ["movies","music"]){
+  $(k).innerHTML=[...DEC,"mix"].map(d=>`<button class="deck ${d==="mix"?"mix":""}" data-d="${d}" aria-label="${LOOK[d].n} ${k}" style="--f:${LOOK[d].f}"><img src="img/${k+d}.jpg" alt=""><b>${LOOK[d].n}</b><small>${pool(k,d).length} cards</small></button>`).join("");
+  $(k).onclick=e=>{const b=e.target.closest(".deck");if(b)open(k,b.dataset.d)};
+}
+
+/* ---------- sound: each result sounds different because the guesser can't see ---------- */
+let ac;
+const wakeAudio=()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
+const tone=(f,t=0,d=.14,type="triangle",v=.35,to)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;
+  o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.008);g.gain.exponentialRampToValueAtTime(.001,n+d);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)};
+const sfx={yes(){tone(784);tone(1175,.1,.26)},no(){tone(330,0,.28,"sawtooth",.18,140)},tick(){tone(880,0,.07,"square",.14)},go(){tone(1046,0,.4)},end(){[0,.2,.4].forEach(t=>tone(196,t,.18,"square",.25))}};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+
+/* ---------- tilt: up = 1 when the screen faces the ceiling, -1 when it faces the floor ---------- */
+let up=null,side=1,armed=false,perm=null;
+/* if the phone is turned the other way, flip the picture so friends never see it upside down */
+const turn=()=>{if(side<-.6)$("stage").classList.add("flip");else if(side>.6)$("stage").classList.remove("flip")};
+addEventListener("deviceorientation",e=>{
+  if(e.beta==null||e.gamma==null)return;
+  const first=up===null,r=Math.PI/180;side=-Math.cos(e.beta*r)*Math.sin(e.gamma*r);
+  if(state==="ready"||state==="cd")turn();
+   up=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
+  if(first&&state==="ready")how();
+  if(state!=="play")return;
+  if(Math.abs(up)<.4)armed=true;
+  else if(armed&&up<-.62){armed=false;answer(true)}
+  else if(armed&&up>.62){armed=false;answer(false)}
+});
+const ask=async()=>{
+  try{perm??=await window.claude?.use?.("permissions");
+    if(perm){let st=await perm.state?.("motion");st=st?.state??st;
+      if(st==="unavailable")tried=true;else if(st!=="granted")await perm.request(["motion"])}}catch{}
+};
+/* tilt is on by default: ask for it as soon as the game opens */
+let tried=false;
+ask().then(()=>{if(state==="ready")how()});
+const askTilt=async()=>{
+  $("tiltbtn").textContent="Checking...";
+  try{if(window.DeviceOrientationEvent?.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+  await ask();
+  setTimeout(()=>{tried=up===null;$("tiltbtn").textContent="Turn on tilt";how()},1200);
+};
+$("tiltbtn").onclick=askTilt;
+const how=()=>{
+  const t=up!==null;
+  $("how").textContent=t?"Tilt is on. Hold the phone sideways on your forehead. Tip the screen down when you guess it, or up to pass. Bring it back upright for the next card."
+    :"Hold the phone sideways on your forehead. Tap the screen with your left thumb when you guess it, or your right thumb to pass."+(tried?" Tilt isn't available in this app. Open the game in Chrome to use it.":"");
+  $("tiltbtn").hidden=t||tried||!("DeviceOrientationEvent" in window);
+};
+
+/* ---------- screens ---------- */
+const show=id=>{for(const s of ["ready","cd","play","done","final"])$(s).hidden=s!==id;$("quit").hidden=id!=="ready"&&id!=="cd"};
+const drawSecs=()=>$("secs").innerHTML=[30,60,90,120].map(s=>`<button aria-pressed="${s===secs}" data-s="${s}">${s}s</button>`).join("");
+$("secs").onclick=e=>{const s=+e.target.dataset?.s;if(s){secs=s;store.set("secs",s);drawSecs()}};
+let wl;
+const awake=async()=>{try{wl=await navigator.wakeLock?.request("screen")}catch{}};
+const clear=()=>{timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);$("flash").hidden=true};
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+
+/* ---------- players, rounds and score. game.turn counts finished turns; it survives a reload ---------- */
+let names=store.get("names",["",""]),rounds=store.get("rounds",3),game=store.get("game",null),who=0;
+const nm=i=>(game?game.names[i]:names[i].trim()||"Player "+(i+1));
+const over=()=>game&&game.turn>=game.names.length*game.rounds;
+const saveGame=()=>store.set("game",game);
+const esc=t=>t.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const board=(id,now,sort)=>{let a=game.names.map((n,i)=>({n,i,s:game.scores[i]}));if(sort)a.sort((x,y)=>y.s-x.s);
+  $(id).innerHTML=a.map(x=>`<div class="${now(x)?"now":""}"><span>${esc(x.n)}</span><b>${x.s}</b></div>`).join("")};
+function setup(){
+  $("new").hidden=!!game;$("on").hidden=!game;
+  if(game){const P=game.names.length,e=over();
+    $("onh").textContent=e?"Game finished":nm(game.turn%P)+" is up";
+    $("onp").textContent=e?"All rounds played.":`Round ${Math.floor(game.turn/P)+1} of ${game.rounds}. Pick a deck to carry on.`;
+    $("seefinal").hidden=!e;$("endg").textContent=e?"New game":"End game";board("hb",x=>!e&&x.i===game.turn%P);return}
+  $("names").innerHTML=names.map((n,i)=>`<div><input id="p${i}" data-i="${i}" maxlength="18" autocomplete="off" aria-label="Name ${i+1}" placeholder="Player ${i+1}" value="${esc(n)}"><button class="sq" data-x="${i}" aria-label="Remove ${i+1}" ${names.length<2?"disabled":""}>&times;</button></div>`).join("");
+  $("addp").hidden=names.length>7;$("rn").textContent=rounds;$("rless").disabled=rounds<2;$("rmore").disabled=rounds>19;
+}
+const saveSetup=()=>{store.set("names",names);store.set("rounds",rounds);setup()};
+$("names").oninput=e=>{names[e.target.dataset.i]=e.target.value;store.set("names",names)};
+$("names").onkeydown=e=>{if(e.key==="Enter")(e.target.closest("div").nextElementSibling?.querySelector("input")??e.target)[e.target.closest("div").nextElementSibling?"focus":"blur"]()};
+$("names").onclick=e=>{const x=e.target.dataset.x;if(x!=null){names.splice(x,1);saveSetup()}};
+$("addp").onclick=()=>{names.push("");saveSetup();$("p"+(names.length-1)).focus()};
+$("rless").onclick=()=>{rounds=Math.max(1,rounds-1);saveSetup()};
+$("rmore").onclick=()=>{rounds=Math.min(20,rounds+1);saveSetup()};
+$("endg").onclick=()=>{game=null;saveGame();setup()};
+const newGame=()=>{const n=names.map((_,i)=>names[i].trim()||"Player "+(i+1));game={names:n,rounds,turn:0,scores:n.map(()=>0)};saveGame()};
+function final(){
+  state="final";$("stage").hidden=false;document.body.style.overflow="hidden";show("final");
+  const m=Math.max(...game.scores),w=game.names.filter((_,i)=>game.scores[i]===m);
+  $("win").textContent=game.names.length===1?`${w[0]} scored ${m}`:w.length===1?w[0]+" wins!":"It's a tie: "+w.join(" and ");
+  board("fb",x=>x.s===m,true);
+}
+$("seefinal").onclick=final;
+$("fhome").onclick=()=>{game=null;saveGame();home()};
+$("rematch").onclick=()=>{game.turn=0;game.scores=game.scores.map(()=>0);saveGame();kind?open(kind,dec):home()};
+
+function open(k,d){
+  if(over())return final();
+  if(!game)newGame();
+  who=game.turn%game.names.length;
+  $("stage").style.setProperty("--img",`url("${new URL("img/"+k+d+"-b.jpg",document.baseURI)}")`);$("cover").src="img/"+k+d+".jpg";
+  kind=k;dec=d;clear();state="ready";$("stage").hidden=false;document.body.style.overflow="hidden";
+  $("rname").textContent=nm(who)+", you're up";
+  $("rinfo").textContent=`Round ${Math.floor(game.turn/game.names.length)+1} of ${game.rounds}: ${d==="mix"?"all decades":LOOK[d].n} ${k}`;
+  drawSecs();how();show("ready");
+}
+function home(){clear();setup();state="home";$("stage").hidden=true;document.body.style.overflow="";try{wl?.release()}catch{}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$("quit").onclick=$("decks").onclick=$("stop").onclick=home;
+$("again").onclick=()=>over()?final():open(kind,dec);
+setup();
+$("go").onclick=()=>{
+  wakeAudio();awake();
+  if(!matchMedia("(display-mode: fullscreen)").matches)try{document.documentElement.requestFullscreen?.()?.catch?.(()=>{})}catch{}
+  turn();state="cd";show("cd");
+  const step=n=>{if(!n)return start();$("count").textContent=n;sfx.tick();later(()=>step(n-1),1000)};
+  step(4);
+};
+function start(){
+  log=[];left=secs;beeped=6;state="play";armed=false;lock=0;last=performance.now();show("play");sfx.go();buzz(120);next();
+  raf=requestAnimationFrame(loop);
+}
+function loop(t){
+  if(state!=="play")return;
+  left-=Math.min(.25,Math.max(0,(t-last)/1000));last=t;   // a hidden tab pauses the clock
+  const s=Math.ceil(left);
+  if(left<=0)return finish();
+  if(s<beeped){beeped=s;sfx.tick()}
+  $("time").classList.toggle("low",s<=10);$("time").textContent=s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):s;
+  raf=requestAnimationFrame(loop);
+}
+function next(){
+  const all=pool(kind,dec),used=new Set(log.map(c=>c.id));
+  let p=all.filter(c=>!seen.has(c.id));
+  if(!p.length){all.forEach(c=>seen.delete(c.id));p=all.filter(c=>!used.has(c.id));if(!p.length)p=all}
+  cur=p[Math.random()*p.length|0];seen.add(cur.id);store.set("seen",[...seen]);
+  const L=LOOK[dec];$("card").style.setProperty("--a",L.a);$("card").style.setProperty("--t",L.t);$("card").classList.remove("in");void $("card").offsetWidth;$("card").classList.add("in");
+  $("word").textContent=cur.w;$("sub").textContent=cur.s;$("score").textContent="Score "+log.filter(c=>c.ok).length;fit();
+}
+function fit(){
+  const w=$("word"),c=$("card"),s=getComputedStyle(c),W=c.clientWidth-parseFloat(s.paddingLeft)*2,H=c.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)-56;
+  let z=Math.min(128,H*.8);
+  for(;z>22;z-=3){w.style.fontSize=z+"px";if(w.scrollWidth<=W+1&&w.offsetHeight<=H)break}
+}
+addEventListener("resize",()=>{if(state==="play")fit()});
+function answer(ok){
+  const n=performance.now();if(state!=="play"||n<lock)return;lock=n+650;
+  log.push({...cur,ok});(ok?sfx.yes:sfx.no)();buzz(ok?[60,50,60]:180);
+  const f=$("flash");f.style.background=ok?"var(--yes)":"var(--no)";f.innerHTML=(ok?TICK:CROSS).replace(/stroke="#\w+"/,'stroke="#fff"')+`<span>${ok?"Got it!":"Pass"}</span>`;f.hidden=false;$("card").style.visibility="hidden";
+  later(()=>{f.hidden=true;$("card").style.visibility="";if(state==="play")next()},600);
+}
+/* only quick taps count, so a resting thumb does nothing */
+for(const [id,ok] of [["yes",true],["pass",false]]){let d=0,b=$(id);
+  b.onpointerdown=()=>d=performance.now();b.onclick=e=>{if(e.detail===0||performance.now()-d<450)answer(ok)};b.oncontextmenu=e=>e.preventDefault()}
+addEventListener("keydown",e=>{if(state!=="play")return;if(e.key==="ArrowRight"||e.key==="ArrowDown")answer(true);if(e.key==="ArrowLeft"||e.key==="ArrowUp")answer(false)});
+function finish(){
+  const pending=!$("flash").hidden;clear();$("card").style.visibility="";
+  if(!pending)log.push({...cur,ok:false});
+  game.scores[who]+=log.filter(c=>c.ok).length;game.turn++;saveGame();
+  state="done";$("decks").hidden=over();$("again").textContent=over()?"Final scores":game.names.length>1?"Next: "+nm(game.turn%game.names.length):"Next round";sfx.end();buzz([200,100,200]);show("done");results();
+}
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="#5be08a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>',CROSS='<svg viewBox="0 0 24 24" stroke="#ff9d5c" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function results(){
+  const n=log.filter(c=>c.ok).length;
+  $("total").textContent=n;$("msg").textContent=`for ${nm(who)}. Tap a card to fix a mistake.`;board("db",x=>x.i===who);
+  $("list").innerHTML=log.map((c,i)=>`<button data-i="${i}" class="${c.ok?"":"n"}" aria-label="${c.ok?"Guessed":"Missed"}">${c.ok?TICK:CROSS}<span></span></button>`).join("");
+  [...$("list").querySelectorAll("span")].forEach((s,i)=>{s.textContent=log[i].w;s.parentNode.setAttribute("aria-label",(log[i].ok?"Guessed: ":"Missed: ")+log[i].w)});
+}
+$("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const y=$("list").scrollTop;const c=log[b.dataset.i];c.ok=!c.ok;game.scores[who]+=c.ok?1:-1;saveGame();results();$("list").scrollTop=y};
+if(location.hostname.endsWith("github.io"))navigator.serviceWorker?.register("sw.js").catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(state==="play"||state==="cd"))awake()});
+}
+</script></body></html>
